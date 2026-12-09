@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- The *Are you sure?* prompt, the Undo countdown and notices have a little more room
+  inside the card.
+
 ## [1.1.0] - 2026-10-10
 
 ### Added
