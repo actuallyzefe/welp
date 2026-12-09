@@ -26,9 +26,12 @@ make test         # unit tests
 make lint         # swift format lint --strict (make format fixes it)
 make app          # signed build/Welp.app (the official app, with Welp Pro)
 make install      # make app, then copy it to /Applications and open it
+make run          # make app, then open build/Welp.app in place
 make diagnose     # print what Welp sees in WhatsApp and Slack
 make screenshots  # render the README screenshots in every language
 make strings      # sync the String Catalogs with the code
+make check-strings  # fail if a catalog is out of date (what CI runs)
+make clean        # remove .build and build
 ```
 
 `make app` signs with the first *Apple Development* or *Developer ID* identity in your
