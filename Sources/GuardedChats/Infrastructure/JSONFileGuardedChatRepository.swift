@@ -7,7 +7,9 @@ import SharedKernel
 /// - v2: `[{ "messenger", "workspace"?, "name" }, …]`
 /// - v3: v2 plus `"mode"`, and optionally `"paused": true` (absent means active)
 ///
-/// Older versions are migrated on load with the default protection mode.
+/// Older versions are migrated on load with the default protection mode. A file from a newer
+/// version is refused rather than treated as corrupt: quarantining it would drop every
+/// guarded chat after a downgrade, and the next save would replace it.
 public final class JSONFileGuardedChatRepository: GuardedChatRepository {
   private struct Header: Decodable {
     var version: Int
@@ -47,6 +49,7 @@ public final class JSONFileGuardedChatRepository: GuardedChatRepository {
       return .empty
     }
 
+    try refuseNewerVersion(of: data)
     guard let chats = decode(data) else {
       try quarantineCorruptFile()
       return .empty
@@ -55,6 +58,9 @@ public final class JSONFileGuardedChatRepository: GuardedChatRepository {
   }
 
   public func save(_ list: GuardedChatList) throws {
+    if let existing = try? Data(contentsOf: fileURL) {
+      try refuseNewerVersion(of: existing)
+    }
     let contents = FileV3(
       guardedChats: list.sorted.map {
         Entry(
@@ -70,6 +76,14 @@ public final class JSONFileGuardedChatRepository: GuardedChatRepository {
       withIntermediateDirectories: true
     )
     try encoder.encode(contents).write(to: fileURL, options: .atomic)
+  }
+
+  private func refuseNewerVersion(of data: Data) throws {
+    guard let version = (try? JSONDecoder().decode(Header.self, from: data))?.version,
+      version > FileV3.version
+    else { return }
+    logger.error("Guarded chats file is from a newer Welp (version \(version)); left as is")
+    throw GuardedChatsError.unsupportedFileVersion(version)
   }
 
   private func decode(_ data: Data) -> [GuardedChat]? {

@@ -76,4 +76,29 @@ import Testing
       atPath: fileURL.deletingLastPathComponent().path)
     #expect(files.contains { $0.contains(".corrupt-") })
   }
+
+  @Test func keepsAFileFromANewerVersionInsteadOfQuarantiningIt() throws {
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let newer = #"{ "version": 4, "guardedChats": [{ "messenger": "whatsapp", "name": "2T1K" }] }"#
+    try write(newer)
+
+    #expect(throws: GuardedChatsError.unsupportedFileVersion(4)) {
+      try repository.load()
+    }
+    #expect(try String(contentsOf: fileURL, encoding: .utf8) == newer)
+    let files = try FileManager.default.contentsOfDirectory(
+      atPath: fileURL.deletingLastPathComponent().path)
+    #expect(!files.contains { $0.contains(".corrupt-") })
+  }
+
+  @Test func neverOverwritesAFileFromANewerVersion() throws {
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let newer = #"{ "version": 4, "guardedChats": [] }"#
+    try write(newer)
+
+    #expect(throws: GuardedChatsError.unsupportedFileVersion(4)) {
+      try repository.save(GuardedChatList([TestChats.guarded(TestChats.whatsApp("Acme"), .undo)]))
+    }
+    #expect(try String(contentsOf: fileURL, encoding: .utf8) == newer)
+  }
 }

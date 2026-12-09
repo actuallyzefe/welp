@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening an older Welp after a newer one no longer sets the guarded chats aside as
+  unreadable and starts over with none: Welp says it can't read the list and leaves it as
+  it is, for the newer version to use.
+
 ### Changed
 
 - The *Are you sure?* prompt, the Undo countdown and notices have a little more room

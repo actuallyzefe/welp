@@ -4,6 +4,9 @@ import SharedKernel
 public enum GuardedChatsError: Error, Equatable {
   /// Chats in this messenger can't be guarded in this edition or without a license.
   case messengerUnavailable(Messenger)
+  /// The saved list was written by a newer version of Welp. It is left alone, neither read
+  /// nor overwritten, so going back to that version keeps every chat.
+  case unsupportedFileVersion(Int)
 }
 
 /// Use cases for managing guarded chats. State changes only after a successful save.
