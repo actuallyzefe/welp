@@ -16,7 +16,7 @@ private struct PromptCard<Content: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) { content }
-      .padding(12)
+      .padding(14)
       .frame(width: SendPromptLayout.width, alignment: .leading)
       .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
       .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
