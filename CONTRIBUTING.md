@@ -29,6 +29,7 @@ make install      # make app, then copy it to /Applications and open it
 make diagnose     # print what Welp sees in WhatsApp and Slack
 make screenshots  # render the README screenshots in every language
 make strings      # sync the String Catalogs with the code
+make check-strings  # what CI runs: fails if a catalog is out of date
 ```
 
 `make app` signs with the first *Apple Development* or *Developer ID* identity in your
